@@ -13,4 +13,4 @@ Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
 Route::get('/posts/{id}/edit', [PostController::class, 'edit'])->name('posts.edit');
 Route::put('/posts/{id}', [PostController::class, 'update'])->name('posts.update');
 Route::get('/posts/{id}', [PostController::class, 'show'])->name('posts.show');
-Route::get('/posts/{id}/delete', [PostController::class, 'destroy'])->name('posts.destroy');
+Route::delete('/posts/{id}', [PostController::class, 'destroy'])->name('posts.destroy');

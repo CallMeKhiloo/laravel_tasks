@@ -4,14 +4,14 @@
             <div class="col-12 col-md-8 col-lg-6">
                 <div class="card shadow-sm">
                     <div class="card-body p-4">
-                        <h1 class="h3 mb-4">Edit Post</h1>
+                        <h1 class="h3 mb-4">Create Post</h1>
 
-                        <form action="{{ route('posts.update', $post['id']) }}" method="POST">
+                        <form action="{{ route('posts.store') }}" method="POST">
                             @csrf
-                            @method('PUT')
+
                             <div class="mb-3">
                                 <label for="title" class="form-label">Title</label>
-                                <input type="text" class="form-control" id="title" name="title" required value="{{ $post['title'] }}">
+                                <input type="text" class="form-control" id="title" name="title" required>
                             </div>
 
                             <div class="mb-3">
@@ -21,10 +21,15 @@
 
                             <div class="mb-4">
                                 <label for="author" class="form-label">Post Creator</label>
-                                <input type="text" class="form-control" id="author" name="author" required>
+                                <select class="form-control" id="author" name="author_id" required>
+                                    <option value="">Select Author</option>
+                                    @foreach ($users as $user)
+                                        <option value="{{ $user->id }}">{{ $user->name }}</option>
+                                    @endforeach
+                                </select>
                             </div>
 
-                            <button type="submit" class="btn btn-success">Update Post</button>
+                            <button type="submit" class="btn btn-success">Create</button>
                         </form>
                     </div>
                 </div>

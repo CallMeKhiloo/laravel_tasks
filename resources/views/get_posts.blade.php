@@ -25,8 +25,8 @@
                                     <td>
                                         <strong>{{ $post['title'] }}</strong>
                                     </td>
-                                    <td>{{ $post['author'] }}</td>
-                                    <td>{{ $post['created_at'] }}</td>
+                                    <td>{{ $post['author']['name'] }}</td>
+                                    <td>{{ $post['created_at']->toFormattedDateString() }}</td>
                                     <td>
                                         <div class="btn-group" role="group">
                                             <a href="/posts/{{ $post['id'] }}" class="btn btn-sm btn-info" title="View">
@@ -35,9 +35,14 @@
                                             <a href="/posts/{{ $post['id'] }}/edit" class="btn btn-sm btn-warning" title="Edit">
                                                 <i class="bi bi-pencil"></i> Edit
                                             </a>
-                                            <a href="/posts/{{ $post['id'] }}/delete" class="btn btn-sm btn-danger" title="Delete">
-                                                <i class="bi bi-trash"></i> Delete
-                                            </a>
+                                            <form action="{{route('posts.destroy', $post['id'])}}" method="POST" style="display: inline;">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Delete"
+                                                    onclick ="return confirm('Are you sure you want to delete this post?');">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>
@@ -50,6 +55,9 @@
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+                <div class="d-flex justify-content-center mt-4 ">
+                    {{ $posts->links() }}
                 </div>
             </div>
         </div>

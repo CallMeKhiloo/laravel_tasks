@@ -3,38 +3,17 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-
+use App\Models\Post;
+use \App\Models\User;
 class PostController extends Controller
 {
-    static $posts = [
-        [
-            'id' => 1,
-            'title' => 'First Post',
-            'created_at' => '2024-06-01 12:00:00',
-            'author' => 'John Doe',
-            'content' => 'This is the content of the first post.'
-        ],
-        [
-            'id' => 2,
-            'title' => 'Second Post',
-            'created_at' => '2024-06-02 14:30:00',
-            'author' => 'Jane Smith',
-            'content' => 'This is the content of the second post.'
-        ],
-        [
-            'id' => 3,
-            'title' => 'Third Post',
-            'created_at' => '2024-06-03 09:15:00',
-            'author' => 'Alice Johnson',
-            'content' => 'This is the content of the third post.'
-        ]
-    ];
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        return view('GetPosts', ['posts' => self::$posts]);
+       $posts = Post::with('author')->paginate(5);
+        return view('get_posts', compact('posts'));
     }
 
     /**
@@ -42,7 +21,8 @@ class PostController extends Controller
      */
     public function create()
     {
-        return view('CreatePost');
+        $users = \App\Models\User::all();
+        return view('create_post', compact('users'));
     }
 
     /**
@@ -50,15 +30,11 @@ class PostController extends Controller
      */
     public function store(Request $request)
     {
-        $new_post = [
-            'id' => count(self::$posts) + 1,
+        Post::create([
             'title' => $request->input('title'),
-            'created_at' => now()->toDateTimeString(),
-            'author' => $request->input('author'),
-            'content' => $request->input('content')
-        ];
-        
-        self::$posts[] = $new_post;
+            'content' => $request->input('content'),
+            'author_id' => $request->input('author_id'),
+        ]);
         return redirect()->route('posts.index');
     }
 
@@ -67,14 +43,8 @@ class PostController extends Controller
      */
     public function show(string $id)
     {
-        $post = null;
-        foreach (self::$posts as $p) {
-            if ($p['id'] == $id) {
-                $post = $p;
-                break;
-            }
-        }
-        return view('GetSpecificPost', ['post' => $post]);
+        $specified_post = Post::with('author')->findOrFail($id);
+        return view('get_specific_post', compact('specified_post'));
     }
 
     /**
@@ -82,14 +52,9 @@ class PostController extends Controller
      */
     public function edit(string $id)
     {
-        $edit_post = null;
-        foreach (self::$posts as $post) {
-            if ($post['id'] == $id) {
-                $edit_post = $post;
-                break;
-            }
-        }
-        return view('EditPost', ['post' => $edit_post]);
+        $post = Post::with('author')->findOrFail($id);
+        $users = User::all();
+        return view('edit_post', compact('post', 'users'));
     }
 
     /**
@@ -97,10 +62,12 @@ class PostController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $index = array_search($id, array_column(self::$posts, 'id'));
-        self::$posts[$index]['title'] = $request->input('title');
-        self::$posts[$index]['author'] = $request->input('author');
-        self::$posts[$index]['content'] = $request->input('content');
+        $post = Post::findOrFail($id);
+        $post->update([
+            'title' => $request->input('title'),
+            'content' => $request->input('content'),
+            'author_id' => $request->input('author_id'),
+        ]);
         return redirect()->route('posts.index');
     }
 
@@ -109,8 +76,8 @@ class PostController extends Controller
      */
     public function destroy(string $id)
     {
-        $index = array_search($id, array_column(self::$posts, 'id'));
-        array_splice(self::$posts, $index, 1);
+        $post = Post::findOrFail($id);
+        $post->delete();
         return redirect()->route('posts.index');
     }
 }
