@@ -14,6 +14,7 @@
                         <thead class="table-dark">
                             <tr>
                                 <th>Title</th>
+                                <th>Slug</th>
                                 <th>Posted By</th>
                                 <th>Created At</th>
                                 <th>Actions</th>
@@ -25,6 +26,7 @@
                                     <td>
                                         <strong>{{ $post['title'] }}</strong>
                                     </td>
+                                    <td>{{ $post['slug'] }}</td>
                                     <td>{{ $post['author']['name'] }}</td>
                                     <td>{{ $post['created_at']->toFormattedDateString() }}</td>
                                     <td>

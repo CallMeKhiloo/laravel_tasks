@@ -8,19 +8,28 @@
 
                         <form action="{{ route('posts.update', $post['id']) }}" method="POST">
                             @csrf
-                            @method('PUT')
+                            @method('PATCH')
                             <div class="mb-3">
                                 <label for="title" class="form-label">Title</label>
                                 <input type="text" class="form-control" id="title" name="title" required value="{{ $post['title'] }}">
+                                @error('title')
+                                    <div class="text-danger">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="mb-3">
                                 <label for="content" class="form-label">Content</label>
                                 <textarea class="form-control" id="content" name="content" rows="5" required>{{ $post['content'] }}</textarea>
+                                @error('content')
+                                    <div class="text-danger">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="mb-4">
                                 <label for="author" class="form-label">Post Creator</label>
+                                @error('author_id')
+                                    <div class="text-danger">{{ $message }}</div>
+                                @enderror
                                 <select class="form-control" id="author" name="author_id" required>
                                     @foreach($users as $user)
                                         <option value="{{ $user['id'] }}" {{ $post['author_id'] == $user['id'] ? 'selected' : '' }}>

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Post;
 use \App\Models\User;
+use App\Http\Requests\PostRequest;
+use Illuminate\Support\Str;
 class PostController extends Controller
 {
     /**
@@ -28,7 +30,7 @@ class PostController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(PostRequest $request)
     {
         Post::create([
             'title' => $request->input('title'),
@@ -60,14 +62,10 @@ class PostController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(PostRequest $request, string $id)
     {
         $post = Post::findOrFail($id);
-        $post->update([
-            'title' => $request->input('title'),
-            'content' => $request->input('content'),
-            'author_id' => $request->input('author_id'),
-        ]);
+        $post->update($request->validated());
         return redirect()->route('posts.index');
     }
 
@@ -78,6 +76,17 @@ class PostController extends Controller
     {
         $post = Post::findOrFail($id);
         $post->delete();
+        return redirect()->route('posts.index');
+    }
+
+    /**
+     * Restore the soft-deleted resources.
+     */
+    public function restore(){
+        $posts = Post::onlyTrashed()->get();
+        foreach ($posts as $post) {
+            $post->restore();
+        }
         return redirect()->route('posts.index');
     }
 }
